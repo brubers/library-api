@@ -1,0 +1,7 @@
+package com.bruna.library_api.author.dto;
+
+//record is a special type of class designed to hold immutable data
+public record AuthorRequest( //request is data received by the api
+        String name,
+        String nationality
+) { }
