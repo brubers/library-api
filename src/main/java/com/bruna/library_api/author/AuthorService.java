@@ -1,7 +1,13 @@
 package com.bruna.library_api.author;
 
+import com.bruna.library_api.author.dto.AuthorRequest;
+import com.bruna.library_api.author.dto.AuthorResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AuthorService {
@@ -12,5 +18,34 @@ public class AuthorService {
         this.authorRepository = authorRepository;
     }
 
+    private Author toEntity(AuthorRequest request){//authorRequest is a dto, so we transform it to entity to operate
+        Author authorEntity = new Author();
+        authorEntity.setName(request.name());
+        authorEntity.setNationality(request.nationality());
+        return authorEntity;
+    }
 
+    private AuthorResponse toResponse(Author author){
+        return new AuthorResponse(author.getName(), author.getNationality()); //entity to response
+    }
+
+    public AuthorResponse createAuthor(AuthorRequest request){
+        Author author = toEntity(request);  //request is what we received from client, then we change it to entity
+        return toResponse(authorRepository.save(author));   //saving entity in our database and returning the response to our client
+    }
+
+    public List<AuthorResponse> findAll(){ //class returns a list of authorResponse ->remember, author response is what our client will get!
+        return authorRepository.findAll()
+                .stream()//processing sequences of elements with functional style operations
+                .map(this::toResponse) //applies  a function to each stream element and returns a stream of transformed elements
+                .toList();
+        }
+    public AuthorResponse findbyId(Long id){
+        Optional<Author> author = authorRepository.findById(id);
+        return author.map(a -> toResponse(a)) //if optional isn't empty, toresponse returns our author response, else, it will throw an exception
+                .orElseThrow();
+
+    }
 }
+
+
