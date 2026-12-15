@@ -3,7 +3,10 @@ package com.bruna.library_api.author;
 import com.bruna.library_api.author.dto.AuthorRequest;
 import com.bruna.library_api.author.dto.AuthorResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,12 +46,12 @@ public class AuthorService {
 
     public AuthorResponse findbyId(Long id){
         Optional<Author> optionalAuthor = authorRepository.findById(id);
-        return optionalAuthor.map(a -> toResponse(a)) //if optional isn't empty, toResponse returns our author response, else, it will throw an exception
-                .orElseThrow(() -> new RuntimeException("Author not found"));
+        return optionalAuthor.map(this::toResponse) //if optional isn't empty, toResponse returns our author response, else, it will throw an exception
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found")); //404 error in case we dont find desired author
     }
 
     public AuthorResponse updateAuthor(Long id, AuthorRequest authorRequest){
-        Author author = authorRepository.findById(id).orElseThrow(() -> new RuntimeException("Author not found")); //find author, else, throw an error
+        Author author = authorRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found")); //find author, else, throw an error
 
         author.setNationality(authorRequest.nationality()); //updating
         author.setName(authorRequest.name());
@@ -60,7 +63,7 @@ public class AuthorService {
     }
 
     public void deleteAuthor(Long id){
-        Author author = authorRepository.findById(id).orElseThrow(() -> new RuntimeException("Author not found"));
+        Author author = authorRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found"));
         authorRepository.delete(author);
     }
 }

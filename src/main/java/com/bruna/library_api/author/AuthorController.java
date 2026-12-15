@@ -2,10 +2,9 @@ package com.bruna.library_api.author;
 
 import com.bruna.library_api.author.dto.AuthorRequest;
 import com.bruna.library_api.author.dto.AuthorResponse;
-import org.apache.coyote.Response;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +21,7 @@ public class AuthorController {
     }
 
     @PostMapping
-    public ResponseEntity<AuthorResponse> createAuthor(@RequestBody AuthorRequest authorRequest){
+    public ResponseEntity<AuthorResponse> createAuthor(@Valid @RequestBody AuthorRequest authorRequest){
         AuthorResponse authorResponse = authorService.createAuthor(authorRequest);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(authorResponse); //201 CREATED new resource created
@@ -43,7 +42,7 @@ public class AuthorController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<AuthorResponse> updateAuthor(@PathVariable Long id, @RequestBody AuthorRequest authorRequest){
+    public ResponseEntity<AuthorResponse> updateAuthor(@PathVariable Long id, @Valid @RequestBody AuthorRequest authorRequest){
         AuthorResponse authorResponse = authorService.updateAuthor(id, authorRequest);
 
         return ResponseEntity.ok().body(authorResponse);
@@ -52,7 +51,7 @@ public class AuthorController {
     @DeleteMapping(value = "/{id}")
     public ResponseEntity<Void> deleteAuthor(@PathVariable Long id){
         authorService.deleteAuthor(id);
-        return ResponseEntity.noContent().build(); //sucess, no need to have a body
+        return ResponseEntity.noContent().build(); //success, no need to have a body
     }
 
 
