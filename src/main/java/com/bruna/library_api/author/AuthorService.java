@@ -40,11 +40,28 @@ public class AuthorService {
                 .map(this::toResponse) //applies  a function to each stream element and returns a stream of transformed elements
                 .toList();
         }
-    public AuthorResponse findbyId(Long id){
-        Optional<Author> author = authorRepository.findById(id);
-        return author.map(a -> toResponse(a)) //if optional isn't empty, toresponse returns our author response, else, it will throw an exception
-                .orElseThrow();
 
+    public AuthorResponse findbyId(Long id){
+        Optional<Author> optionalAuthor = authorRepository.findById(id);
+        return optionalAuthor.map(a -> toResponse(a)) //if optional isn't empty, toResponse returns our author response, else, it will throw an exception
+                .orElseThrow(() -> new RuntimeException("Author not found"));
+    }
+
+    public AuthorResponse updateAuthor(Long id, AuthorRequest authorRequest){
+        Author author = authorRepository.findById(id).orElseThrow(() -> new RuntimeException("Author not found")); //find author, else, throw an error
+
+        author.setNationality(authorRequest.nationality()); //updating
+        author.setName(authorRequest.name());
+
+        Author savedAuthor = authorRepository.save(author); //using save return to change into to response
+
+        return toResponse(savedAuthor);
+
+    }
+
+    public void deleteAuthor(Long id){
+        Author author = authorRepository.findById(id).orElseThrow(() -> new RuntimeException("Author not found"));
+        authorRepository.delete(author);
     }
 }
 
