@@ -22,6 +22,7 @@ public class Book {
 
     @Column(unique = true) //column is use din jpa to configure how an attribute of an entity will be mapped -> basically alters its characteristics
     private String isbn;
+    @Column(name = "publicationYear")
     private Integer year;
     private String category;
 

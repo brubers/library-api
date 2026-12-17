@@ -29,7 +29,7 @@ public class AuthorService {
     }
 
     private AuthorResponse toResponse(Author author){
-        return new AuthorResponse(author.getName(), author.getNationality()); //entity to response
+        return new AuthorResponse(author.getId(), author.getName(), author.getNationality()); //entity to response
     }
 
     public AuthorResponse createAuthor(AuthorRequest request){
