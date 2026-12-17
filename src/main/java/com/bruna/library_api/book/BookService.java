@@ -102,4 +102,9 @@ public class BookService {
 
         return toBookResponse(bookRepository.save(book));
     }
+
+    public void deleteBook(Long id){
+        Book book = bookRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
+        bookRepository.delete(book);
+    }
 }
