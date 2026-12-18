@@ -5,6 +5,8 @@ import com.bruna.library_api.author.AuthorRepository;
 import com.bruna.library_api.author.dto.AuthorResponse;
 import com.bruna.library_api.book.dto.BookRequest;
 import com.bruna.library_api.book.dto.BookResponse;
+import com.bruna.library_api.common.exception.BusinessException;
+import com.bruna.library_api.common.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -36,7 +38,6 @@ public class BookService {
 
         bookEntity.setAuthor(findAuthorById(request.authorId())); //recalling method findById to search for reqeuested authorId
 
-        //condition if copies is less than 0 later
         bookEntity.setTotalCopies(request.totalCopies());
         bookEntity.setAvailableCopies(request.totalCopies());
 
@@ -59,7 +60,7 @@ public class BookService {
 
     public Author findAuthorById(Long id) {
         Optional<Author> author = authorRepository.findById(id);
-        return author.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author Not Found"));
+        return author.orElseThrow(() -> new ResourceNotFoundException("Author not found"));
     }
 
     public BookResponse createBook(BookRequest bookRequest){
@@ -78,11 +79,11 @@ public class BookService {
         Optional<Book> optionalBook = bookRepository.findById(id);
         return optionalBook
                 .map(this::toBookResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Book not found"));
     }
 
     public BookResponse updateBook(BookRequest bookRequest, Long id){
-        Book book = bookRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
+        Book book = bookRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Book not found"));
 
         //updating
         book.setTitle(bookRequest.title());
@@ -94,7 +95,7 @@ public class BookService {
 
         int borrowedCopies = book.getTotalCopies() - book.getAvailableCopies(); //service rule, borrowed copies cannot be more than total copies
         if(bookRequest.totalCopies() < borrowedCopies){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Total copies cannot be less than borrowed");
+            throw new BusinessException("Total copies cannot be less than borrowed");
         }
 
         book.setTotalCopies(bookRequest.totalCopies());
@@ -104,7 +105,7 @@ public class BookService {
     }
 
     public void deleteBook(Long id){
-        Book book = bookRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
+        Book book = bookRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Book not found"));
         bookRepository.delete(book);
     }
 }

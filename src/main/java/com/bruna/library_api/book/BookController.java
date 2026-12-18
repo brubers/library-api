@@ -3,7 +3,6 @@ package com.bruna.library_api.book;
 import com.bruna.library_api.book.dto.BookRequest;
 import com.bruna.library_api.book.dto.BookResponse;
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

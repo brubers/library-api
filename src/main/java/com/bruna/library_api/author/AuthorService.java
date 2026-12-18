@@ -2,6 +2,7 @@ package com.bruna.library_api.author;
 
 import com.bruna.library_api.author.dto.AuthorRequest;
 import com.bruna.library_api.author.dto.AuthorResponse;
+import com.bruna.library_api.common.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -47,11 +48,11 @@ public class AuthorService {
     public AuthorResponse findbyId(Long id){
         Optional<Author> optionalAuthor = authorRepository.findById(id);
         return optionalAuthor.map(this::toResponse) //if optional isn't empty, toResponse returns our author response, else, it will throw an exception
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found")); //404 error in case we dont find desired author
+                .orElseThrow(() -> new ResourceNotFoundException("Author not found")); //recalling our created exception
     }
 
     public AuthorResponse updateAuthor(Long id, AuthorRequest authorRequest){
-        Author author = authorRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found")); //find author, else, throw an error
+        Author author = authorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Author not found"));  //find author, else, throw an error
 
         author.setNationality(authorRequest.nationality()); //updating
         author.setName(authorRequest.name());
@@ -63,7 +64,7 @@ public class AuthorService {
     }
 
     public void deleteAuthor(Long id){
-        Author author = authorRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found"));
+        Author author = authorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Author not found"));
         authorRepository.delete(author);
     }
 }
