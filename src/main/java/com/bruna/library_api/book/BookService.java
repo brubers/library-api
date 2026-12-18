@@ -18,7 +18,7 @@ import java.util.Optional;
 @Service
 public class BookService {
 
-    private BookRepository bookRepository;
+    private final BookRepository bookRepository;
     private final AuthorRepository authorRepository; //authorRepository to help us find the author by its id when creating a new book
 
     @Autowired
