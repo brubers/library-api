@@ -7,6 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 public record BookRequest(
         @NotBlank(message = "Book title cannot be empty")
         String title,
+        @NotBlank(message = "ISBN cannot be empty")
         String isbn,
         Integer year,
         String category,

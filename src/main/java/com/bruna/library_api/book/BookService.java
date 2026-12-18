@@ -64,6 +64,9 @@ public class BookService {
     }
 
     public BookResponse createBook(BookRequest bookRequest){
+        if (bookRepository.existsByIsbn(bookRequest.isbn())){
+            throw new BusinessException("A book with this ISBN already exists");
+        }
         Book book = toEntity(bookRequest);
         return toBookResponse(bookRepository.save(book));
     }
